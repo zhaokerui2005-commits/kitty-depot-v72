@@ -1,0 +1,29 @@
+name: Publish Kitty Depot v7.2
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack the static release
+        run: |
+          cat site0{0,1,2,3}.part > /tmp/site.zip
+          echo 'b7018cfe63a99cc4dfa24c2d5c875fdb6a9262d51916025b273337c261be2ca0  /tmp/site.zip' | sha256sum -c -
+          unzip -q /tmp/site.zip -d public
+          test -s public/index.html && test -s public/sw.js && test -s public/speed.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4
